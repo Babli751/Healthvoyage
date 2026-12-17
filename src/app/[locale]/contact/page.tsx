@@ -2,6 +2,12 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { SiteNav } from "@/components/SiteNav";
 import { InquiryForm } from "@/components/InquiryForm";
 
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const { pageMetadata } = await import("@/lib/seo");
+  return pageMetadata(locale, "/contact", "contactTitle", "contactDescription");
+}
+
 export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: rawLocale } = await params;
   setRequestLocale(rawLocale);

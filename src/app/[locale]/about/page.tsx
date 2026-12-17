@@ -8,6 +8,12 @@ import { IconShield, IconHeadphones, IconBadge, IconPlane, IconArrowRight } from
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const { pageMetadata } = await import("@/lib/seo");
+  return pageMetadata(locale, "/about", "aboutTitle", "aboutDescription");
+}
+
 const VALUES = [
   { Icon: IconShield, t: "about.value1t", d: "about.value1d" },
   { Icon: IconHeadphones, t: "about.value2t", d: "about.value2d" },

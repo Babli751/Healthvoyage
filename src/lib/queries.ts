@@ -28,6 +28,17 @@ export function getAllCountriesForStatic() {
   return query<{ slug: string }>(`SELECT slug FROM countries`);
 }
 
+// --- sitemap slug helpers ---
+export function getAllSanatoriumSlugs() {
+  return query<{ slug: string }>(`SELECT slug FROM sanatoriums ORDER BY slug`);
+}
+export function getAllTreatmentSlugs() {
+  return query<{ slug: string }>(`SELECT slug FROM treatments ORDER BY slug`);
+}
+export function getAllBlogSlugs() {
+  return query<{ slug: string }>(`SELECT slug FROM blog_posts WHERE published = true ORDER BY slug`);
+}
+
 export interface Treatment {
   id: number;
   name: string;
@@ -323,6 +334,14 @@ export interface Inquiry {
   sanatorium_name: string | null;
   status: string;
   created_at: string;
+  // CRM / B2B
+  inquiry_type: string;          // individual | b2b
+  org_name: string | null;       // B2B company/agency/clinic
+  org_type: string | null;       // travel-agency | tour-operator | medical | other
+  interest: string | null;       // destination / direction of interest
+  assigned_to: string | null;    // CRM manager
+  notes: string | null;          // CRM contact history
+  outcome: string | null;        // pending | won | lost
 }
 
 export interface InquiryInput {
@@ -333,12 +352,18 @@ export interface InquiryInput {
   message: string;
   sanatoriumId?: number | null;
   sanatoriumName?: string | null;
+  inquiryType?: string | null;   // individual (default) | b2b
+  orgName?: string | null;
+  orgType?: string | null;
+  interest?: string | null;
 }
 
 export async function createInquiry(input: InquiryInput): Promise<number> {
   const row = await queryOne<{ id: number }>(
-    `INSERT INTO inquiries (name, email, phone, country, message, sanatorium_id, sanatorium_name)
-     VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
+    `INSERT INTO inquiries
+       (name, email, phone, country, message, sanatorium_id, sanatorium_name,
+        inquiry_type, org_name, org_type, interest)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
     [
       input.name,
       input.email,
@@ -347,6 +372,10 @@ export async function createInquiry(input: InquiryInput): Promise<number> {
       input.message,
       input.sanatoriumId ?? null,
       input.sanatoriumName ?? null,
+      input.inquiryType ?? "individual",
+      input.orgName ?? null,
+      input.orgType ?? null,
+      input.interest ?? null,
     ]
   );
   return row!.id;
@@ -365,6 +394,26 @@ export async function countNewInquiries(): Promise<number> {
 
 export async function setInquiryStatus(id: number, status: string): Promise<void> {
   await query(`UPDATE inquiries SET status = $1 WHERE id = $2`, [status, id]);
+}
+
+// CRM: overwrite the manager-editable fields of a lead (empty string clears a field).
+export async function updateInquiryCrm(
+  id: number,
+  fields: { assigned_to?: string | null; notes?: string | null; outcome?: string | null; interest?: string | null }
+): Promise<void> {
+  const norm = (v: string | null | undefined) => {
+    const s = (v ?? "").trim();
+    return s === "" ? null : s;
+  };
+  await query(
+    `UPDATE inquiries SET
+       assigned_to = $2,
+       notes       = $3,
+       outcome     = $4,
+       interest    = $5
+     WHERE id = $1`,
+    [id, norm(fields.assigned_to), norm(fields.notes), norm(fields.outcome), norm(fields.interest)]
+  );
 }
 
 export async function deleteInquiry(id: number): Promise<void> {

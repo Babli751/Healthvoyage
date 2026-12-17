@@ -44,7 +44,10 @@ export async function createSession() {
   store.set(COOKIE, sign(expiry), {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    // Site runs on plain HTTP (no domain/SSL yet). A Secure cookie would NOT be
+    // sent over HTTP, so the session appears lost on every navigation. Enable
+    // Secure only when COOKIE_SECURE=1 is set (i.e. once HTTPS is in place).
+    secure: process.env.COOKIE_SECURE === "1",
     path: "/",
     maxAge: MAX_AGE,
   });

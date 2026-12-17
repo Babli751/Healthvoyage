@@ -8,6 +8,12 @@ import { IconArrowRight } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const { pageMetadata } = await import("@/lib/seo");
+  return pageMetadata(locale, "/treatments", "treatmentsTitle", "treatmentsDescription");
+}
+
 export default async function TreatmentsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: rawLocale } = await params;
   setRequestLocale(rawLocale);

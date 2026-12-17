@@ -10,7 +10,7 @@ import {
 const links = [
   { name: "Dashboard", href: "/admin", icon: IconBadge, exact: true },
   { name: "Sanatoriums", href: "/admin/sanatoriums", icon: IconMapPin },
-  { name: "Inquiries", href: "/admin/inquiries", icon: IconMessage },
+  { name: "Leads / CRM", href: "/admin/inquiries", icon: IconMessage },
   { name: "Testimonials", href: "/admin/testimonials", icon: IconQuote },
   { name: "FAQ", href: "/admin/faq", icon: IconBadge },
   { name: "Blog", href: "/admin/blog", icon: IconStar },
@@ -36,7 +36,7 @@ export function AdminSidebar({ newInquiries = 0 }: { newInquiries?: number }) {
           <Link key={l.href} href={l.href} className={`asb-link ${active(l.href, l.exact) ? "active" : ""}`}>
             <l.icon width={18} height={18} />
             <span>{l.name}</span>
-            {l.name === "Inquiries" && newInquiries > 0 && <span className="asb-badge">{newInquiries}</span>}
+            {l.href === "/admin/inquiries" && newInquiries > 0 && <span className="asb-badge">{newInquiries}</span>}
           </Link>
         ))}
 

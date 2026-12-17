@@ -8,9 +8,10 @@ interface Props {
   sanatoriumId?: number;
   sanatoriumName?: string;
   compact?: boolean;
+  b2b?: boolean;
 }
 
-export function InquiryForm({ sanatoriumId, sanatoriumName, compact }: Props) {
+export function InquiryForm({ sanatoriumId, sanatoriumName, compact, b2b }: Props) {
   const t = useTranslations("form");
   const [state, action, pending] = useActionState<InquiryState | null, FormData>(submitInquiry, null);
 
@@ -28,13 +29,33 @@ export function InquiryForm({ sanatoriumId, sanatoriumName, compact }: Props) {
     <form action={action} className={`inquiry-form ${compact ? "compact" : ""}`}>
       {sanatoriumId && <input type="hidden" name="sanatoriumId" value={sanatoriumId} />}
       {sanatoriumName && <input type="hidden" name="sanatoriumName" value={sanatoriumName} />}
+      {b2b && <input type="hidden" name="inquiryType" value="b2b" />}
 
       {/* honeypot */}
       <input type="text" name="company" tabIndex={-1} autoComplete="off" className="hp-field" aria-hidden="true" />
 
+      {b2b && (
+        <div className="inquiry-grid">
+          <label className="field">
+            <span>{t("orgName")}</span>
+            <input name="orgName" required autoComplete="organization" />
+          </label>
+          <label className="field">
+            <span>{t("orgType")}</span>
+            <select name="orgType" defaultValue="">
+              <option value="" disabled>{t("orgTypeSelect")}</option>
+              <option value="travel-agency">{t("orgTravelAgency")}</option>
+              <option value="tour-operator">{t("orgTourOperator")}</option>
+              <option value="medical">{t("orgMedical")}</option>
+              <option value="other">{t("orgOther")}</option>
+            </select>
+          </label>
+        </div>
+      )}
+
       <div className="inquiry-grid">
         <label className="field">
-          <span>{t("fullName")}</span>
+          <span>{b2b ? t("contactName") : t("fullName")}</span>
           <input name="name" required autoComplete="name" />
         </label>
         <label className="field">
@@ -51,13 +72,20 @@ export function InquiryForm({ sanatoriumId, sanatoriumName, compact }: Props) {
         </label>
       </div>
 
+      {b2b && (
+        <label className="field">
+          <span>{t("interest")}</span>
+          <input name="interest" placeholder={t("interestPlaceholder")} />
+        </label>
+      )}
+
       <label className="field">
-        <span>{t("help")}</span>
+        <span>{b2b ? t("b2bHelp") : t("help")}</span>
         <textarea
           name="message"
           required
           rows={compact ? 3 : 4}
-          placeholder={sanatoriumName ? t("placeholderResort", { name: sanatoriumName }) : t("placeholderGeneric")}
+          placeholder={b2b ? t("b2bPlaceholder") : sanatoriumName ? t("placeholderResort", { name: sanatoriumName }) : t("placeholderGeneric")}
         />
       </label>
 

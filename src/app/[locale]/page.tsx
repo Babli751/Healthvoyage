@@ -9,6 +9,7 @@ import { HeroSearch } from "@/components/home/HeroSearch";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
 import { Faq } from "@/components/home/Faq";
 import { ConsultCta } from "@/components/home/ConsultCta";
+import { StructuredData } from "@/components/StructuredData";
 import {
   IconMapPin, IconStar, IconArrowRight, IconShield, IconHeadphones,
   IconBadge, IconPlane, IconQuote, IconHeart,
@@ -50,6 +51,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   return (
     <main>
+      <StructuredData faqs={faqs.map((f) => ({ question: f.question, answer: f.answer }))} />
       <SiteNav transparent />
 
       {/* HERO — full-bleed carousel background */}

@@ -17,6 +17,10 @@ export async function submitInquiry(_prev: InquiryState | null, formData: FormDa
   const message = String(formData.get("message") ?? "").trim();
   const sanatoriumName = String(formData.get("sanatoriumName") ?? "").trim();
   const sanatoriumIdRaw = String(formData.get("sanatoriumId") ?? "").trim();
+  const inquiryType = String(formData.get("inquiryType") ?? "").trim() === "b2b" ? "b2b" : "individual";
+  const orgName = String(formData.get("orgName") ?? "").trim();
+  const orgType = String(formData.get("orgType") ?? "").trim();
+  const interest = String(formData.get("interest") ?? "").trim();
   // Honeypot: real users leave this empty.
   const trap = String(formData.get("company") ?? "").trim();
 
@@ -25,6 +29,7 @@ export async function submitInquiry(_prev: InquiryState | null, formData: FormDa
   if (!name || name.length < 2) return { error: "Please enter your name." };
   if (!EMAIL_RE.test(email)) return { error: "Please enter a valid email." };
   if (!message || message.length < 5) return { error: "Please tell us a bit about what you need." };
+  if (inquiryType === "b2b" && orgName.length < 2) return { error: "Please enter your organization name." };
 
   try {
     await createInquiry({
@@ -35,6 +40,10 @@ export async function submitInquiry(_prev: InquiryState | null, formData: FormDa
       message,
       sanatoriumId: sanatoriumIdRaw ? Number(sanatoriumIdRaw) : null,
       sanatoriumName: sanatoriumName || null,
+      inquiryType,
+      orgName: orgName || null,
+      orgType: orgType || null,
+      interest: interest || null,
     });
     return { ok: true };
   } catch {

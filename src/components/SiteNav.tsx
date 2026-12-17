@@ -12,6 +12,7 @@ const links: [string, string][] = [
   ["nav.treatments", "/treatments"],
   ["nav.blog", "/blog"],
   ["nav.about", "/about"],
+  ["nav.b2b", "/b2b"],
   ["nav.contact", "/contact"],
 ];
 

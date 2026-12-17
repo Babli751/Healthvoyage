@@ -13,6 +13,12 @@ import {
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const { pageMetadata } = await import("@/lib/seo");
+  return pageMetadata(locale, "/sanatoriums", "sanatoriumsTitle", "sanatoriumsDescription");
+}
+
 interface SearchParams {
   country?: string;
   treatment?: string;

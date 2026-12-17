@@ -8,6 +8,7 @@ import {
   updateSanatorium,
   deleteSanatorium,
   setInquiryStatus,
+  updateInquiryCrm,
   deleteInquiry,
   type SanatoriumInput,
 } from "@/lib/queries";
@@ -102,5 +103,17 @@ export async function setInquiryStatusAction(id: number, status: string) {
 export async function deleteInquiryAction(id: number) {
   await requireAuth();
   await deleteInquiry(id);
+  revalidatePath("/admin/inquiries");
+}
+
+// CRM: save manager, notes, outcome and (editable) interest for a lead.
+export async function updateInquiryCrmAction(id: number, formData: FormData) {
+  await requireAuth();
+  await updateInquiryCrm(id, {
+    assigned_to: String(formData.get("assigned_to") ?? "").trim(),
+    notes: String(formData.get("notes") ?? "").trim(),
+    outcome: String(formData.get("outcome") ?? "").trim() || null,
+    interest: String(formData.get("interest") ?? "").trim(),
+  });
   revalidatePath("/admin/inquiries");
 }

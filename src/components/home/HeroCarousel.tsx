@@ -4,13 +4,15 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 
 const SLIDES = [
-  { src: "/hero/b1.jpg", alt: "Spa pool" },
-  { src: "/hero/b2.jpg", alt: "Wellness spa" },
-  { src: "/hero/b3.jpg", alt: "Mineral spring" },
-  { src: "/hero/b4.jpg", alt: "Mud therapy" },
-  { src: "/hero/b5.jpg", alt: "Therapeutic treatment" },
-  { src: "/hero/b6.jpg", alt: "Robotic therapy" },
-  { src: "/hero/b7.jpg", alt: "Hospital" },
+  { src: "/hero/hs/s1.jpg", alt: "Resort suite", pos: "center" },
+  { src: "/hero/hs/s2.jpg", alt: "Wellness therapy", pos: "center" },
+  { src: "/hero/hs/s3.jpg", alt: "Hot-stone therapy", pos: "center" },
+  { src: "/hero/hs/s4.jpg", alt: "Clinic room", pos: "center" },
+  { src: "/hero/hs/s5.jpg", alt: "Hospital building", pos: "center" },
+  { src: "/hero/hs/s6b.jpg", alt: "Medical consultation", pos: "center top" },
+  { src: "/hero/hs/s7.jpg", alt: "Modern hospital", pos: "center" },
+  { src: "/hero/hs/s8b.jpg", alt: "Clinic reception", pos: "center" },
+  { src: "/hero/hs/s9.jpg", alt: "Therapeutic massage", pos: "center" },
 ];
 
 export function HeroCarousel({ fullBleed = false }: { fullBleed?: boolean }) {
@@ -33,7 +35,7 @@ export function HeroCarousel({ fullBleed = false }: { fullBleed?: boolean }) {
             sizes="100vw"
             priority={idx === 0}
             className={`hero3-slide ${idx === i ? "is-active" : ""}`}
-            style={{ objectFit: "cover", objectPosition: "center" }}
+            style={{ objectFit: "cover", objectPosition: s.pos }}
           />
         ))}
       </div>
