@@ -23,7 +23,9 @@ export default async function DestinationsPage({ params }: { params: Promise<{ l
   return (
     <main>
       <SiteNav />
-      <section className="page-hero page-hero-nav">
+      <section className="page-hero page-hero-nav page-hero-photo">
+        <div className="page-hero-bg" style={{ backgroundImage: "url(/hero/hs/s7.jpg)" }} aria-hidden="true" />
+        <div className="page-hero-scrim" aria-hidden="true" />
         <div className="container">
           <span className="eyebrow eyebrow-light">{t("destinations.title")}</span>
           <h1>{t("destinations.title")}</h1>

@@ -10,8 +10,12 @@ import {
   getCountryBySlug,
   getTreatmentBySlug,
 } from "@/lib/queries";
+import { paginate, pageNum } from "@/components/admin/Pagination";
+import { CatalogPager } from "@/components/CatalogPager";
 
 export const dynamic = "force-dynamic";
+
+const PER_PAGE = 12;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -23,6 +27,7 @@ interface SearchParams {
   country?: string;
   treatment?: string;
   q?: string;
+  page?: string;
 }
 
 export default async function SanatoriumsPage({
@@ -36,7 +41,7 @@ export default async function SanatoriumsPage({
   const locale = rawLocale as Locale;
   setRequestLocale(rawLocale);
   const tr = await getTranslations();
-  const { country, treatment, q } = await searchParams;
+  const { country, treatment, q, page: pageRaw } = await searchParams;
 
   const [sanatoriums, countries, treatments, activeCountry, activeTreatment] =
     await Promise.all([
@@ -55,27 +60,44 @@ export default async function SanatoriumsPage({
         ? `“${q}”`
         : tr("sanatoriums.title");
 
-  const qs = (patch: Partial<SearchParams>) => {
-    const p = new URLSearchParams();
-    const merged: SearchParams = { country, treatment, q, ...patch };
-    for (const [k, v] of Object.entries(merged)) if (v) p.set(k, v);
-    const s = p.toString();
-    return s ? `/sanatoriums?${s}` : "/sanatoriums";
-  };
+  const total = sanatoriums.length;
+  const page = pageNum(pageRaw, total, PER_PAGE);
+  const pageItems = paginate(sanatoriums, page, PER_PAGE);
+
+  const basePath = `${locale === "en" ? "" : "/" + locale}/sanatoriums`;
 
   return (
     <main>
       <SiteNav />
-      <section className="catalog-hero">
-        <div className="catalog-hero-orb" aria-hidden="true" />
+      <section className="catalog-hero catalog-hero-img">
+        <div className="catalog-hero-bg" aria-hidden="true" />
+        <div className="catalog-hero-scrim" aria-hidden="true" />
         <div className="container catalog-hero-inner">
-          <div className="breadcrumb breadcrumb-light">
-            <Link href="/">{tr("nav.home")}</Link> / {tr("nav.sanatoriums")}
-          </div>
+          <span className="eyebrow eyebrow-light">{tr("nav.sanatoriums")}</span>
           <h1>{title}</h1>
-          <p className="catalog-count">{sanatoriums.length} {tr("common.resorts")}</p>
-          <form action={`${locale === "en" ? "" : "/" + locale}/sanatoriums`} className="catalog-search">
-            <input type="text" name="q" defaultValue={q ?? ""} placeholder={tr("sanatoriums.searchPlaceholder")} />
+          <p className="catalog-count">{total} {tr("common.resorts")}</p>
+
+          {/* search + country + treatment, all in the header */}
+          <form action={basePath} className="catalog-filterbar" method="get">
+            <input
+              className="catalog-fb-search"
+              type="text"
+              name="q"
+              defaultValue={q ?? ""}
+              placeholder={tr("sanatoriums.searchPlaceholder")}
+            />
+            <select className="catalog-fb-select" name="country" defaultValue={country ?? ""}>
+              <option value="">{tr("sanatoriums.filterCountry")}: {tr("sanatoriums.filterAll")}</option>
+              {countries.map((c) => (
+                <option key={c.id} value={c.slug}>{c.flag} {c.name}</option>
+              ))}
+            </select>
+            <select className="catalog-fb-select" name="treatment" defaultValue={treatment ?? ""}>
+              <option value="">{tr("sanatoriums.filterTreatment")}: {tr("sanatoriums.filterAll")}</option>
+              {treatments.map((t) => (
+                <option key={t.id} value={t.slug}>{t.name}</option>
+              ))}
+            </select>
             <button type="submit" className="grad-primary">{tr("home.searchBtn")}</button>
           </form>
         </div>
@@ -83,48 +105,40 @@ export default async function SanatoriumsPage({
 
       <section className="section">
         <div className="container">
-          <div className="filterbar">
-            <div className="filterbar-label">{tr("sanatoriums.filterCountry")}</div>
-            <div className="filters">
-              <Link href="/sanatoriums" className={`chip ${!country && !treatment ? "active" : ""}`}>{tr("sanatoriums.filterAll")}</Link>
-              {countries.map((c) => (
-                <Link key={c.id} href={qs({ country: c.slug, treatment: undefined })} className={`chip ${country === c.slug ? "active" : ""}`}>
-                  {c.flag} {c.name}
-                </Link>
-              ))}
+          {(country || treatment || q) && (
+            <div className="catalog-active">
+              <Link href="/sanatoriums" className="catalog-clear">✕ {tr("sanatoriums.filterAll")}</Link>
             </div>
-          </div>
+          )}
 
-          <div className="filterbar">
-            <div className="filterbar-label">{tr("sanatoriums.filterTreatment")}</div>
-            <div className="filters">
-              {treatments.map((t) => (
-                <Link key={t.id} href={qs({ treatment: t.slug, country: undefined })} className={`chip ${treatment === t.slug ? "active" : ""}`}>
-                  {t.name}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {sanatoriums.length === 0 ? (
+          {total === 0 ? (
             <div className="empty">{tr("sanatoriums.noResults")} <Link href="/sanatoriums" style={{ color: "var(--brand)" }}>{tr("sanatoriums.filterAll")}</Link></div>
           ) : (
-            <div className="scard-grid">
-              {sanatoriums.map((s) => (
-                <SanatoriumCard
-                  key={s.id}
-                  slug={s.slug}
-                  name={s.name}
-                  city={s.city}
-                  country={s.country_name}
-                  flag={s.country_flag}
-                  stars={s.stars}
-                  summary={s.summary}
-                  image={s.image}
-                  treatments={s.treatments}
-                />
-              ))}
-            </div>
+            <>
+              <div className="scard-grid">
+                {pageItems.map((s) => (
+                  <SanatoriumCard
+                    key={s.id}
+                    slug={s.slug}
+                    name={s.name}
+                    city={s.city}
+                    country={s.country_name}
+                    flag={s.country_flag}
+                    stars={s.stars}
+                    summary={s.summary}
+                    image={s.image}
+                    treatments={s.treatments}
+                  />
+                ))}
+              </div>
+              <CatalogPager
+                basePath={basePath}
+                params={{ q, country, treatment }}
+                page={page}
+                total={total}
+                perPage={PER_PAGE}
+              />
+            </>
           )}
         </div>
       </section>

@@ -5,17 +5,20 @@ import { isAuthed } from "@/lib/auth";
 import { getAllSanatoriumsAdmin } from "@/lib/queries";
 import { deleteAction } from "../actions";
 import { IconSearch } from "@/components/Icon";
+import { Pagination, paginate, pageNum } from "@/components/admin/Pagination";
 
 export const dynamic = "force-dynamic";
+
+const PER_PAGE = 20;
 
 export default async function AdminSanatoriums({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; page?: string }>;
 }) {
   if (!(await isAuthed())) redirect("/admin/login");
 
-  const { q } = await searchParams;
+  const { q, page: pageRaw } = await searchParams;
   let rows = await getAllSanatoriumsAdmin();
   if (q && q.trim()) {
     const term = q.trim().toLowerCase();
@@ -26,6 +29,9 @@ export default async function AdminSanatoriums({
         s.country_name.toLowerCase().includes(term)
     );
   }
+  const total = rows.length;
+  const page = pageNum(pageRaw, total, PER_PAGE);
+  const pageRows = paginate(rows, page, PER_PAGE);
 
   return (
     <div className="apage">
@@ -53,7 +59,7 @@ export default async function AdminSanatoriums({
             </tr>
           </thead>
           <tbody>
-            {rows.map((s) => (
+            {pageRows.map((s) => (
               <tr key={s.id}>
                 <td>
                   {s.image ? (
@@ -77,6 +83,8 @@ export default async function AdminSanatoriums({
           </tbody>
         </table>
       </div>
+
+      <Pagination basePath="/admin/sanatoriums" params={{ q }} page={page} total={total} perPage={PER_PAGE} />
     </div>
   );
 }

@@ -35,7 +35,9 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   return (
     <main>
       <SiteNav />
-      <section className="page-hero page-hero-nav">
+      <section className="page-hero page-hero-nav page-hero-photo">
+        <div className="page-hero-bg" style={{ backgroundImage: "url(/hero/hs/s6b.jpg)" }} aria-hidden="true" />
+        <div className="page-hero-scrim" aria-hidden="true" />
         <div className="container">
           <span className="eyebrow eyebrow-light">{t("about.kicker")}</span>
           <h1>{t("about.title")}</h1>

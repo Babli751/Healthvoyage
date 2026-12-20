@@ -12,7 +12,6 @@ const links: [string, string][] = [
   ["nav.treatments", "/treatments"],
   ["nav.blog", "/blog"],
   ["nav.about", "/about"],
-  ["nav.b2b", "/b2b"],
   ["nav.contact", "/contact"],
 ];
 
@@ -44,6 +43,7 @@ export function SiteNav(_props: { transparent?: boolean } = {}) {
 
         <div className="sitenav-cta">
           <LanguageSwitcher />
+          <Link href="/b2b" className="sitenav-btn sitenav-btn-outline">{t("nav.b2b")}</Link>
           <Link href="/contact" className="sitenav-btn grad-primary">{t("nav.freeConsultation")}</Link>
         </div>
 
@@ -58,6 +58,7 @@ export function SiteNav(_props: { transparent?: boolean } = {}) {
             <Link key={key} href={href} onClick={() => setOpen(false)}>{t(key)}</Link>
           ))}
           <div style={{ margin: "8px 0" }}><LanguageSwitcher /></div>
+          <Link href="/b2b" onClick={() => setOpen(false)} className="sitenav-btn sitenav-btn-outline" style={{ marginTop: 8 }}>{t("nav.b2b")}</Link>
           <Link href="/contact" onClick={() => setOpen(false)} className="sitenav-btn grad-primary" style={{ marginTop: 8 }}>{t("nav.freeConsultation")}</Link>
         </div>
       )}

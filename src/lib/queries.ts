@@ -399,7 +399,7 @@ export async function setInquiryStatus(id: number, status: string): Promise<void
 // CRM: overwrite the manager-editable fields of a lead (empty string clears a field).
 export async function updateInquiryCrm(
   id: number,
-  fields: { assigned_to?: string | null; notes?: string | null; outcome?: string | null; interest?: string | null }
+  fields: { assigned_to?: string | null; outcome?: string | null; interest?: string | null }
 ): Promise<void> {
   const norm = (v: string | null | undefined) => {
     const s = (v ?? "").trim();
@@ -408,12 +408,102 @@ export async function updateInquiryCrm(
   await query(
     `UPDATE inquiries SET
        assigned_to = $2,
-       notes       = $3,
-       outcome     = $4,
-       interest    = $5
+       outcome     = $3,
+       interest    = $4
      WHERE id = $1`,
-    [id, norm(fields.assigned_to), norm(fields.notes), norm(fields.outcome), norm(fields.interest)]
+    [id, norm(fields.assigned_to), norm(fields.outcome), norm(fields.interest)]
   );
+}
+
+// --- CRM: timestamped contact history (inquiry_notes) ---
+export interface InquiryNote {
+  id: number;
+  inquiry_id: number;
+  author: string | null;
+  body: string;
+  created_at: string;
+}
+
+export function getInquiryNotes(inquiryId: number) {
+  return query<InquiryNote>(
+    `SELECT * FROM inquiry_notes WHERE inquiry_id = $1 ORDER BY created_at DESC`,
+    [inquiryId]
+  );
+}
+
+// Fetch notes for many leads at once (admin list). Returns a map id -> notes[].
+export async function getNotesForInquiries(ids: number[]): Promise<Map<number, InquiryNote[]>> {
+  const map = new Map<number, InquiryNote[]>();
+  if (ids.length === 0) return map;
+  const rows = await query<InquiryNote>(
+    `SELECT * FROM inquiry_notes WHERE inquiry_id = ANY($1) ORDER BY created_at DESC`,
+    [ids]
+  );
+  for (const n of rows) {
+    const arr = map.get(n.inquiry_id) ?? [];
+    arr.push(n);
+    map.set(n.inquiry_id, arr);
+  }
+  return map;
+}
+
+export async function addInquiryNote(inquiryId: number, body: string, author?: string | null): Promise<void> {
+  const text = body.trim();
+  if (!text) return;
+  await query(
+    `INSERT INTO inquiry_notes (inquiry_id, author, body) VALUES ($1,$2,$3)`,
+    [inquiryId, (author ?? "").trim() || null, text]
+  );
+}
+
+export async function deleteInquiryNote(noteId: number): Promise<void> {
+  await query(`DELETE FROM inquiry_notes WHERE id = $1`, [noteId]);
+}
+
+// --- CRM: sales / lead outcome summary ---
+export interface CrmSummary {
+  total: number;
+  newCount: number;
+  won: number;
+  lost: number;
+  pending: number;
+  b2b: number;
+  conversion: number; // won / (won + lost), as a percentage 0..100
+  byManager: { manager: string; total: number; won: number; lost: number }[];
+}
+
+export async function getCrmSummary(): Promise<CrmSummary> {
+  const rows = await query<{
+    status: string; outcome: string | null; inquiry_type: string; assigned_to: string | null;
+  }>(`SELECT status, outcome, inquiry_type, assigned_to FROM inquiries`);
+
+  let won = 0, lost = 0, pending = 0, newCount = 0, b2b = 0;
+  const mgr = new Map<string, { total: number; won: number; lost: number }>();
+  for (const r of rows) {
+    if (r.outcome === "won") won++;
+    else if (r.outcome === "lost") lost++;
+    else pending++;
+    if (r.status === "new") newCount++;
+    if (r.inquiry_type === "b2b") b2b++;
+    const name = (r.assigned_to ?? "").trim();
+    if (name) {
+      const m = mgr.get(name) ?? { total: 0, won: 0, lost: 0 };
+      m.total++;
+      if (r.outcome === "won") m.won++;
+      else if (r.outcome === "lost") m.lost++;
+      mgr.set(name, m);
+    }
+  }
+  const decided = won + lost;
+  return {
+    total: rows.length,
+    newCount,
+    won, lost, pending, b2b,
+    conversion: decided ? Math.round((won / decided) * 100) : 0,
+    byManager: [...mgr.entries()]
+      .map(([manager, m]) => ({ manager, ...m }))
+      .sort((a, b) => b.won - a.won || b.total - a.total),
+  };
 }
 
 export async function deleteInquiry(id: number): Promise<void> {

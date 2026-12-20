@@ -2,12 +2,19 @@ import { redirect } from "next/navigation";
 import { isAuthed } from "@/lib/auth";
 import { getFaqs } from "@/lib/queries";
 import { saveFaq, removeFaq } from "../content-actions";
+import { Pagination, paginate, pageNum } from "@/components/admin/Pagination";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminFaq() {
+const PER_PAGE = 20;
+
+export default async function AdminFaq({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   if (!(await isAuthed())) redirect("/admin/login");
+  const { page: pageRaw } = await searchParams;
   const rows = await getFaqs();
+  const total = rows.length;
+  const page = pageNum(pageRaw, total, PER_PAGE);
+  const pageRows = paginate(rows, page, PER_PAGE);
   const add = saveFaq.bind(null, null);
 
   return (
@@ -30,7 +37,7 @@ export default async function AdminFaq() {
       </div>
 
       <div className="clist">
-        {rows.map((f) => (
+        {pageRows.map((f) => (
           <div key={f.id} className="citem">
             <form action={saveFaq.bind(null, f.id)} className="cform">
               <input name="question" defaultValue={f.question} required />
@@ -47,6 +54,8 @@ export default async function AdminFaq() {
           </div>
         ))}
       </div>
+
+      <Pagination basePath="/admin/faq" page={page} total={total} perPage={PER_PAGE} />
     </div>
   );
 }

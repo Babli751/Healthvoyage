@@ -17,7 +17,9 @@ export default async function BlogIndex({ params }: { params: Promise<{ locale: 
   return (
     <main>
       <SiteNav />
-      <section className="page-hero page-hero-nav">
+      <section className="page-hero page-hero-nav page-hero-photo">
+        <div className="page-hero-bg" style={{ backgroundImage: "url(/hero/hs/s4.jpg)" }} aria-hidden="true" />
+        <div className="page-hero-scrim" aria-hidden="true" />
         <div className="container">
           <span className="eyebrow eyebrow-light">{t("blog.title")}</span>
           <h1>{t("blog.title")}</h1>

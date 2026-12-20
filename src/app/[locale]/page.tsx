@@ -233,11 +233,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </section>
 
       {/* REVIEWS */}
-      <section className="sec-soft">
+      <section className="sec reviews-section">
+        <div className="reviews-bg" aria-hidden="true" />
+        <div className="reviews-scrim" aria-hidden="true" />
         <div className="container">
           <Reveal className="sechead sechead-center">
-            <span className="eyebrow">{t("home.storiesKicker")}</span>
-            <h2 className="sectitle">{t("home.storiesTitle")}</h2>
+            <span className="eyebrow eyebrow-light">{t("home.storiesKicker")}</span>
+            <h2 className="sectitle" style={{ color: "#fff" }}>{t("home.storiesTitle")}</h2>
           </Reveal>
           <div className="revgrid">
             {reviews.map((r) => (

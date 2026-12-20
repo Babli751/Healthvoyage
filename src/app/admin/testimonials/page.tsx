@@ -3,12 +3,19 @@ import { isAuthed } from "@/lib/auth";
 import { getTestimonials } from "@/lib/queries";
 import { saveTestimonial, removeTestimonial } from "../content-actions";
 import { IconStar } from "@/components/Icon";
+import { Pagination, paginate, pageNum } from "@/components/admin/Pagination";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminTestimonials() {
+const PER_PAGE = 20;
+
+export default async function AdminTestimonials({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   if (!(await isAuthed())) redirect("/admin/login");
+  const { page: pageRaw } = await searchParams;
   const rows = await getTestimonials();
+  const total = rows.length;
+  const page = pageNum(pageRaw, total, PER_PAGE);
+  const pageRows = paginate(rows, page, PER_PAGE);
   const add = saveTestimonial.bind(null, null);
 
   return (
@@ -36,7 +43,7 @@ export default async function AdminTestimonials() {
       </div>
 
       <div className="clist">
-        {rows.map((t) => (
+        {pageRows.map((t) => (
           <div key={t.id} className="citem">
             <form action={saveTestimonial.bind(null, t.id)} className="cform">
               <div className="cform-row">
@@ -59,6 +66,8 @@ export default async function AdminTestimonials() {
           </div>
         ))}
       </div>
+
+      <Pagination basePath="/admin/testimonials" page={page} total={total} perPage={PER_PAGE} />
     </div>
   );
 }

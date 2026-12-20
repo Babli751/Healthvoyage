@@ -15,7 +15,9 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   return (
     <main>
       <SiteNav />
-      <section className="page-hero page-hero-nav">
+      <section className="page-hero page-hero-nav page-hero-photo">
+        <div className="page-hero-bg" style={{ backgroundImage: "url(/hero/hs/s1.jpg)" }} aria-hidden="true" />
+        <div className="page-hero-scrim" aria-hidden="true" />
         <div className="container">
           <h1>{t("contactPage.title")}</h1>
           <p>{t("contactPage.heroSub")}</p>

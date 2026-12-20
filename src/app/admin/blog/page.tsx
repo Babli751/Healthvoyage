@@ -4,12 +4,19 @@ import { redirect } from "next/navigation";
 import { isAuthed } from "@/lib/auth";
 import { getBlogPosts, getBlogCategories } from "@/lib/queries";
 import { removeBlogPost, addBlogCategory } from "../content-actions";
+import { Pagination, paginate, pageNum } from "@/components/admin/Pagination";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminBlog() {
+const PER_PAGE = 20;
+
+export default async function AdminBlog({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   if (!(await isAuthed())) redirect("/admin/login");
+  const { page: pageRaw } = await searchParams;
   const [posts, categories] = await Promise.all([getBlogPosts(), getBlogCategories()]);
+  const total = posts.length;
+  const page = pageNum(pageRaw, total, PER_PAGE);
+  const pagePosts = paginate(posts, page, PER_PAGE);
 
   return (
     <div className="apage">
@@ -33,7 +40,7 @@ export default async function AdminBlog() {
         <table className="atable">
           <thead><tr><th></th><th>Title</th><th>Category</th><th>Status</th><th></th></tr></thead>
           <tbody>
-            {posts.map((p) => (
+            {pagePosts.map((p) => (
               <tr key={p.id}>
                 <td>{p.cover ? <Image src={p.cover} alt="" width={52} height={38} style={{ objectFit: "cover", borderRadius: 7 }} /> : <div className="athumb" />}</td>
                 <td><strong>{p.title}</strong></td>
@@ -50,6 +57,8 @@ export default async function AdminBlog() {
           </tbody>
         </table>
       </div>
+
+      <Pagination basePath="/admin/blog" page={page} total={total} perPage={PER_PAGE} />
     </div>
   );
 }
